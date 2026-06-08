@@ -53,13 +53,35 @@ def office_map(res: float = 0.15, width: float = 10.0, height: float = 10.0,
     return OccupancyMap(occ, res)
 
 
-def symmetric_corridor(res: float = 0.15, width: float = 12.0, height: float = 4.0,
-                       wall: float = 0.15) -> OccupancyMap:
-    """A corridor with regularly spaced, identical niches -> ambiguous, so the
-    belief stays multi-modal under global localization."""
+def notched_corridor(res: float = 0.15, width: float = 22.0, height: float = 4.0,
+                     wall: float = 0.15, notch: bool = True,
+                     notch_depth: float = 1.7) -> OccupancyMap:
+    """A long, mirror-symmetric corridor of identical niches with **one** unique
+    asymmetric landmark: a "notch" (a short stub hanging from the top wall) near
+    the right-hand end only.
+
+    Rationale (Task 5). In a *perfectly* symmetric corridor every pose has an
+    indistinguishable mirror twin, so global localization is genuinely ambiguous
+    forever. A single notch is the minimal way to break that symmetry: it is the
+    one place where a pose and its mirror image predict different scans. The
+    corridor is made long (default 22 m, longer than twice the 8 m sensor range)
+    so the notch starts *out of range of both* the true pose and its mirror twin;
+    the belief then stays bimodal until the robot drives close enough to see the
+    notch, at which point it collapses to a single mode -- the textbook
+    "ambiguity resolved by a landmark" moment.
+
+    ``notch=False`` returns the same corridor without the landmark, i.e. a
+    genuinely symmetric baseline whose belief never collapses (used for the A/B
+    comparison in ``experiments/demo_symmetry.py``).
+    """
     occ = _blank(width, height, res)
     _outer_walls(occ, res, width, height, wall)
-    for cx in (2.0, 4.0, 6.0, 8.0, 10.0):
+    for cx in np.arange(2.0, width - 1.0, 2.0):
         _rect(occ, res, cx - 0.4, height - 0.8, cx + 0.4, height - wall)  # top niche
         _rect(occ, res, cx - 0.4, wall, cx + 0.4, 0.8)                    # bottom niche
+    occ |= occ[:, ::-1]      # enforce exact left/right mirror symmetry first ...
+    occ |= occ[::-1, :]
+    if notch:                # ... then add the single symmetry-breaking landmark
+        nx = width - 1.4
+        _rect(occ, res, nx, height - notch_depth, nx + wall, height - wall)
     return OccupancyMap(occ, res)

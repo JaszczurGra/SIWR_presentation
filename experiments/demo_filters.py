@@ -18,6 +18,7 @@ CROWD_FROM = 6
 
 
 def main():
+    C.set_subdir("filters")
     m = office_map(0.15)
     rng = np.random.default_rng(7)
 
@@ -32,19 +33,19 @@ def main():
     crowd_corrupt = 100 * np.mean([t["corrupt"] for t in tape[CROWD_FROM:]])
 
     panels = [
-        ("no filter",       C.run_filter(m, tape, exp, filt=None,       filt_from=CROWD_FROM)),
-        ("entropy filter",  C.run_filter(m, tape, exp, filt="entropy",  filt_from=CROWD_FROM)),
-        ("distance filter", C.run_filter(m, tape, exp, filt="distance", filt_from=CROWD_FROM)),
+        ("bez filtra",      C.run_filter(m, tape, exp, filt=None,       filt_from=CROWD_FROM)),
+        ("filtr entropii",  C.run_filter(m, tape, exp, filt="entropy",  filt_from=CROWD_FROM)),
+        ("filtr odległości", C.run_filter(m, tape, exp, filt="distance", filt_from=CROWD_FROM)),
     ]
     # world shows the distance filter's beam decisions (green kept / red rejected)
     C.animate(m, tape, offs, panels, C.out("filters_crowd.gif"), fps=4,
               world_mask_from=2,
-              world_title="crowd  (distance filter: red beams rejected)",
-              suptitle="Markov localization in a crowd  (~%.0f%% of beams hit people)"
+              world_title="tłum  (filtr odległości: czerwone wiązki odrzucone)",
+              suptitle="Lokalizacja Markowa w tłumie  (~%.0f%% wiązek trafia w ludzi)"
                        % crowd_corrupt)
     C.error_plot(panels, C.out("filters_error.png"),
-                 "Localization error in a crowd  (filters engage at the dashed line)",
-                 mark_step=CROWD_FROM, mark_label="crowd appears")
+                 "Błąd lokalizacji w tłumie  (filtry włączają się przy linii przerywanej)",
+                 mark_step=CROWD_FROM, mark_label="pojawia się tłum")
 
     for label, fr in panels:
         e = np.array([f["err"] for f in fr[CROWD_FROM:]])

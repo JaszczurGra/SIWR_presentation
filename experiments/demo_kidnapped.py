@@ -22,6 +22,7 @@ NEW_POSE = (2.2, 8.6, np.pi)
 
 
 def main():
+    C.set_subdir("kidnapped")
     m = office_map(0.15)
     rng = np.random.default_rng(11)
     tape, offs = C.record_tape(m, start_pose=(5.0, 4.5, 0.0), n_steps=28, rng=rng,
@@ -29,15 +30,15 @@ def main():
     exp = m.precompute_expected_distances(C.NTH, C.MAXR)
 
     panels = [
-        ("no filter",       C.run_filter(m, tape, exp, filt=None,       filt_from=KIDNAP_AT)),
-        ("distance filter", C.run_filter(m, tape, exp, filt="distance", filt_from=KIDNAP_AT)),
-        ("entropy filter",  C.run_filter(m, tape, exp, filt="entropy",  filt_from=KIDNAP_AT)),
+        ("bez filtra",      C.run_filter(m, tape, exp, filt=None,       filt_from=KIDNAP_AT)),
+        ("filtr odległości", C.run_filter(m, tape, exp, filt="distance", filt_from=KIDNAP_AT)),
+        ("filtr entropii",  C.run_filter(m, tape, exp, filt="entropy",  filt_from=KIDNAP_AT)),
     ]
     C.animate(m, tape, offs, panels, C.out("kidnapped.gif"), fps=4,
-              world_title="office  -  robot kidnapped at step %d" % KIDNAP_AT,
-              suptitle="Kidnapped robot: recovery (entropy filter blocks it)")
+              world_title="biuro  -  robot porwany w kroku %d" % KIDNAP_AT,
+              suptitle="Porwany robot: odzyskanie pozycji (filtr entropii je blokuje)")
     C.error_plot(panels, C.out("kidnapped_error.png"),
-                 "Recovery after kidnapping", mark_step=KIDNAP_AT, mark_label="kidnap")
+                 "Odzyskanie pozycji po porwaniu", mark_step=KIDNAP_AT, mark_label="porwanie")
 
     for label, fr in panels:
         post = [f["err"] for f in fr[KIDNAP_AT:]]

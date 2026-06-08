@@ -6,12 +6,12 @@ A from-scratch implementation of Fox, Burgard & Thrun (1999),
 
 from . import belief, motion, sensor, filters
 from .occ_map import OccupancyMap
-from .worlds import office_map, symmetric_corridor
+from .worlds import office_map, notched_corridor
 from .localizer import MarkovLocalizer, fan_offsets
 from .simulator import Robot, crowd_around, wrap
 
 __all__ = [
-    "OccupancyMap", "office_map", "symmetric_corridor",
+    "OccupancyMap", "office_map","notched_corridor",
     "MarkovLocalizer", "fan_offsets",
     "Robot", "crowd_around", "wrap",
     "belief", "motion", "sensor", "filters",
