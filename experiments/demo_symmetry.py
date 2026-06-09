@@ -64,7 +64,7 @@ def collapse_step(frames, thresh=0.35):
 # to a GIF via :func:`_common.webp_to_gif`, which reserves a transparency index
 # and writes ``disposal=2`` so the changing titles do NOT smear across frames.
 def animate_stacked(m, tape, offs, frames, path, notch_x, fps=2):
-    fig, (axW, axB) = plt.subplots(2, 1, figsize=(11.0, 5.2))
+    fig, (axW, axB) = plt.subplots(2, 1, figsize=(11.0, 7.4))
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     for ax in (axW, axB):
         ax.set_position(ax.get_position())
